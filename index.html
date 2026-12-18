@@ -9,14 +9,11 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Valeria Isabel · Mis XV años · 19 de febrero de 2028">
 <meta property="og:description" content="Te invito a celebrar mis XV años en Antigua Guatemala. Toca el sello para abrir tu invitación.">
-<meta property="og:image" content="img/og.jpg">
+<meta property="og:image" content="https://modelocastillodecristal.thetwodesign.com/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f3e7e2">
-<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="img/favicon-192.png">
-<link rel="apple-touch-icon" href="img/favicon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,500;1,400;1,500&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Pinyon+Script&family=Cinzel:wght@500&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/sobre-poster.webp">
@@ -168,6 +165,7 @@ section{position:relative;padding:22px 16px}
 #music.up{bottom:170px}
 </style>
 <button id="music" aria-label="Reproducir o pausar la música"><svg class="pl" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg><svg class="pa" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="4" width="4.5" height="16" rx="1.3"/><rect x="14" y="4" width="4.5" height="16" rx="1.3"/></svg></button>
+<audio id="musicAudio" src="fifteen.mp3" preload="auto" loop></audio>
 
 <main>
 <!-- ================= PORTADA ================= -->
@@ -650,20 +648,8 @@ const dkRO=new ResizeObserver(es=>es.forEach(e=>{const el=e.target,w=Math.round(
 document.querySelectorAll('.pp').forEach(el=>dkRO.observe(el));
 const watchWish=()=>document.querySelectorAll('.wish').forEach(el=>dkRO.observe(el));
 
-/* Música: vals en re menor de caja musical y cuerdas generado en el navegador (sin archivo de audio) */
-const Music=(()=>{let ctx,g,timer,on=false,i=0,nt=0;const stp=60/138;
- const MEL=[69,74,77, 76,0,74, 73,74,76, 69,0,0, 70,74,79, 77,0,76, 74,76,77, 76,0,0, 81,0,79, 77,79,81, 82,81,79, 77,0,0, 79,77,76, 74,76,77, 76,73,69, 74,0,0];
- const Dm=[50,[62,65,69]],A=[45,[61,64,69]],Gm=[43,[58,62,67]],Bb=[46,[58,62,65]],C=[48,[60,64,67]];
- const CH=[Dm,A,A,Dm,Gm,Dm,A,A,Dm,Dm,Gm,Dm,Gm,Dm,A,Dm];
- const f=m=>440*2**((m-69)/12);
- function harp(m,t,v,d){[[1,v,'sawtooth'],[2,v*.4,'square'],[3,v*.15,'triangle']].forEach(([k,a,ty])=>{const o=ctx.createOscillator(),e=ctx.createGain(),bq=ctx.createBiquadFilter();bq.type='lowpass';bq.frequency.value=2600;o.type=ty;o.frequency.value=f(m)*k;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(a,t+.004);e.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(bq);bq.connect(e);e.connect(g);o.start(t);o.stop(t+d+.05)})}
- function bow(m,t,v,d){const o=ctx.createOscillator(),o2=ctx.createOscillator(),e=ctx.createGain(),bq=ctx.createBiquadFilter();bq.type='lowpass';bq.frequency.value=1400;o.type='sawtooth';o2.type='sawtooth';o.frequency.value=f(m);o2.frequency.value=f(m)*1.004;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+.35);e.gain.linearRampToValueAtTime(v*.8,t+d-.2);e.gain.linearRampToValueAtTime(0,t+d);o.connect(bq);o2.connect(bq);bq.connect(e);e.connect(g);o.start(t);o2.start(t);o.stop(t+d+.05);o2.stop(t+d+.05)}
- function tick(){while(nt<ctx.currentTime+.5){const k=i%48,bar=(k/3|0),beat=k%3,m=MEL[k],[bass,tri]=CH[bar];
-  if(m){let hold=1;while(MEL[(k+hold)%48]===0&&hold<3)hold++;harp(m,nt,.05,hold>1?1.1:.6);bow(m,nt,.018,stp*hold)}
-  if(beat===0){harp(bass,nt,.045,1.2);bow(bass-12,nt,.03,stp*3)}else tri.forEach((c,j)=>harp(c,nt+j*.018,.014,.35));
-  nt+=stp;i++}}
- return{play(){try{if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();g=ctx.createGain();g.gain.value=.75;const cv=ctx.createConvolver(),len=ctx.sampleRate*1.8,buf=ctx.createBuffer(2,len,ctx.sampleRate);for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let n=0;n<len;n++)d[n]=(Math.random()*2-1)*Math.pow(1-n/len,3)}cv.buffer=buf;const wet=ctx.createGain();wet.gain.value=.28;g.connect(ctx.destination);g.connect(cv);cv.connect(wet);wet.connect(ctx.destination)}ctx.resume();nt=ctx.currentTime+.1;clearInterval(timer);timer=setInterval(tick,100);on=true}catch(e){on=false}return on},
-  stop(){clearInterval(timer);if(ctx)ctx.suspend();on=false},get on(){return on}}})();
+ const audio=$('#musicAudio');
+ const Music={play(){const p=audio.play();if(p&&p.catch)p.catch(()=>{});return true},stop(){audio.pause()},get on(){return !audio.paused}};
 const mb=$('#music');
 mb.addEventListener('click',()=>{Music.on?Music.stop():Music.play();mb.classList.toggle('on',Music.on)});
 
